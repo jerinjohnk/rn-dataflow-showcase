@@ -18,6 +18,8 @@ and server-side price changes, so you can reproduce every case on purpose.
 | C3 | Do list rows still need `memo` under React Compiler? | the same rows four ways (destructured `mutate`, the whole mutation object, `memo`, an inline arrow from `renderItem`) with live counts of row-function runs vs card renders | Lab → Chapter 3; `src/app/chapters/c3-compiler-rows.tsx`, `src/features/compiler-rows/` |
 | C4 | 28 to Query, 8 to Zustand, 11 deleted: migrating off redux-saga one journey at a time | one delivery journey twice: a Redux Toolkit slice with a thunk and a hand-rolled cache, then TanStack Query + a namespaced Zustand slice seeded from the old store; plus the field sort (which field went where) | Lab → Chapter 4; `src/app/chapters/c4-journey-migration.tsx`, `src/features/journey-migration/` |
 
+![FreshCart: the shop, a product page and the Network Lab](.github/screenshots/app.png)
+
 ## Run it
 
 ```bash
