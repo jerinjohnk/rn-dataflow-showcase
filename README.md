@@ -13,12 +13,10 @@ and server-side price changes, so you can reproduce every case on purpose.
 
 | # | Post | What it shows | Where |
 | --- | --- | --- | --- |
-| C1 | Every State Your Screen Can Be In | loading, stale, refetch errors, offline queues, optimistic writes, late results, render scope | the whole app; Lab → Scenarios; [`blog/part-1-reading.md`](blog/part-1-reading.md), [`blog/part-2-writing.md`](blog/part-2-writing.md) |
+| C1 | Loading, error and offline states (Part 1); optimistic and offline writes (Part 2) | loading, stale, refetch errors, offline queues, optimistic writes, late results, render scope | the whole app; Lab → Scenarios |
 | C2 | The store isn't where your frames go | one live list through `useState`, Zustand, Redux Toolkit and a Reanimated shared value, with JS/UI FPS and render counts | Lab → Chapter 2; `src/app/chapters/c2-store-frames.tsx`, `src/features/store-benchmark/` |
 | C3 | Do list rows still need `memo` under React Compiler? | the same rows four ways (destructured `mutate`, the whole mutation object, `memo`, an inline arrow from `renderItem`) with live counts of row-function runs vs card renders | Lab → Chapter 3; `src/app/chapters/c3-compiler-rows.tsx`, `src/features/compiler-rows/` |
 | C4 | 28 to Query, 8 to Zustand, 11 deleted: migrating off redux-saga one journey at a time | one delivery journey twice: a Redux Toolkit slice with a thunk and a hand-rolled cache, then TanStack Query + a namespaced Zustand slice seeded from the old store; plus the field sort (which field went where) | Lab → Chapter 4; `src/app/chapters/c4-journey-migration.tsx`, `src/features/journey-migration/` |
-
-![The shop, a product page and the Network Lab](blog/assets/hero.png)
 
 ## Run it
 
@@ -135,7 +133,7 @@ In a post, a marker comment sits right before a fenced block:
 
 `node scripts/sync-snippets.mjs [--check] [files or globs]` fills the block
 with the region, dedented, with any nested region lines removed. With no
-arguments it syncs `blog/**/*.md`.
+arguments it syncs `blog/**/*.md`, the posts kept locally outside the repo.
 
 ## Scenarios (Lab tab)
 
@@ -154,13 +152,6 @@ arguments it syncs `blog/**/*.md`.
 | Search | debounce, `AbortSignal` cancellation, `keepPreviousData` |
 | Cold start with saved cache | `meta.persist` + MMKV persister |
 | Only what changed re-renders | structural sharing + React Compiler, with render flashes |
-
-## Blog assets
-
-`blog/assets` holds the images and GIFs for chapter 1; `docs/screens` holds
-screenshots for later chapters, and `docs/shot-list.md` says how to reproduce
-each one. `blog/tools/make-gif.sh` turns a screen recording into a GIF
-(`ffmpeg` required).
 
 ## Licence
 
