@@ -20,8 +20,10 @@ const ReviewComposer = ({ productId }: { productId: number }) => {
   const theme = useTheme();
   const [rating, setRating] = useState(DEFAULT_RATING);
   const [comment, setComment] = useState('');
+  // #region c1:review-scope
   // One scope per product: queued reviews for the same product replay in the order written.
   const { mutate } = useMutation({ ...reviewMutation, scope: { id: `review-${productId}` } });
+  // #endregion c1:review-scope
 
   const onSubmit = () => {
     Keyboard.dismiss();
