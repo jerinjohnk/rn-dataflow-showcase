@@ -1,3 +1,5 @@
+// The only Text in the app: `variant` picks a size from the type scale, `tone` a colour from the
+// theme, so no screen sets font sizes or colours by hand.
 import { Text as RNText, type TextProps } from 'react-native';
 
 import { type Palette, type as typeScale } from '@/theme/tokens';

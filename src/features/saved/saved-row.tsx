@@ -1,3 +1,5 @@
+// One saved product. Like the cart, the saved list stores ids only and reads each product from
+// the query cache; the heart stays available even when the product fails to load.
 import { View } from 'react-native';
 
 import { ProductRow } from '@/components/product/product-row';
@@ -7,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { useCachedProduct } from '@/features/product/use-cached-product';
 import { describeError } from '@/lib/describe-error';
-import { radius, space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 
 const SCOPE = 'saved';
 
@@ -17,7 +19,7 @@ const SavedRow = ({ id }: { id: number }) => {
   if (product) {
     return <ProductRow product={product} scope={SCOPE} right={<HeartButton productId={id} />} />;
   }
-  if (!error) return <Skeleton height={92} rounded={radius.lg} />;
+  if (!error) return <Skeleton height={size.skeleton.row} rounded={radius.lg} />;
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md }}>

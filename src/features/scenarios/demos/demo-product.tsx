@@ -1,3 +1,5 @@
+// The product card every single-product demo shows: freshness pill, then skeleton, the
+// product or the error, then the query's raw flags. Same branches as the product screen.
 import type { UseQueryResult } from '@tanstack/react-query';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -13,9 +15,10 @@ import { Text } from '@/components/ui/text';
 import { useRenderFlash } from '@/hooks/use-render-flash';
 import { discounted, formatPrice } from '@/lib/format';
 import { duration } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+// #region Product
 const ProductBody = ({ product }: { product: Product }) => {
   const flashStyle = useRenderFlash();
   return (
@@ -28,9 +31,9 @@ const ProductBody = ({ product }: { product: Product }) => {
     >
       <ProductImage
         uri={product.thumbnail}
-        style={{ width: 76, height: 76, borderRadius: radius.md }}
+        style={{ width: size.thumb.sm, height: size.thumb.sm, borderRadius: radius.md }}
       />
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: space.xxs }}>
         <Text variant="bodyStrong" numberOfLines={2}>
           {product.title}
         </Text>
@@ -48,7 +51,9 @@ const ProductBody = ({ product }: { product: Product }) => {
     </Animated.View>
   );
 };
+// #endregion
 
+// #region Card
 const DemoProduct = ({ query }: { query: UseQueryResult<Product> }) => {
   const theme = useTheme();
   return (
@@ -60,16 +65,14 @@ const DemoProduct = ({ query }: { query: UseQueryResult<Product> }) => {
         backgroundColor: theme.background,
       }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <FreshnessPill query={query} />
-      </View>
+      <FreshnessPill query={query} />
       {query.isPending ? (
         <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-          <Skeleton width={76} height={76} rounded={radius.md} />
+          <Skeleton width={size.thumb.sm} height={size.thumb.sm} rounded={radius.md} />
           <View style={{ flex: 1, gap: space.sm }}>
-            <Skeleton width="80%" height={14} />
-            <Skeleton width="40%" height={18} />
-            <Skeleton width="30%" height={12} />
+            <Skeleton width="80%" height={size.skeleton.text} />
+            <Skeleton width="40%" height={size.skeleton.price} />
+            <Skeleton width="30%" height={size.skeleton.line} />
           </View>
         </View>
       ) : query.data ? (
@@ -85,5 +88,6 @@ const DemoProduct = ({ query }: { query: UseQueryResult<Product> }) => {
     </View>
   );
 };
+// #endregion
 
 export { DemoProduct };

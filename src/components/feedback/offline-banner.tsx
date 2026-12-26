@@ -1,3 +1,5 @@
+// "Offline · showing saved data" while there's no connection, then a short "Back online"
+// when it returns. There's no retry button: queries resume on their own on reconnect.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -5,11 +7,9 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useIsOnline } from '@/hooks/use-is-online';
-import { duration, easeOut } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { duration, easeOut, hold } from '@/theme/motion';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-const BACK_ONLINE_MS = 2200;
 
 const OfflineBanner = () => {
   const theme = useTheme();
@@ -17,6 +17,8 @@ const OfflineBanner = () => {
   const [wasOffline, setWasOffline] = useState(!online);
   const [showBack, setShowBack] = useState(false);
 
+  // Adjusting state while rendering (not in an effect) when the connection flips:
+  // React re-renders at once, with no frame of the old banner in between.
   if (online === wasOffline) {
     setWasOffline(!online);
     setShowBack(online);
@@ -24,7 +26,7 @@ const OfflineBanner = () => {
 
   useEffect(() => {
     if (!showBack) return;
-    const timer = setTimeout(() => setShowBack(false), BACK_ONLINE_MS);
+    const timer = setTimeout(() => setShowBack(false), hold.backOnline);
     return () => clearTimeout(timer);
   }, [showBack]);
 
@@ -42,14 +44,14 @@ const OfflineBanner = () => {
           alignItems: 'center',
           gap: space.sm,
           paddingHorizontal: space.lg,
-          height: 34,
+          height: size.control.banner,
           borderRadius: radius.pill,
           backgroundColor: online ? theme.success : theme.ink,
         }}
       >
         <Icon
           name={online ? 'check' : 'wifiOff'}
-          size={14}
+          size={size.icon.sm}
           color={online ? theme.onAccent : theme.background}
         />
         <Text variant="caption" style={{ color: online ? theme.onAccent : theme.background }}>

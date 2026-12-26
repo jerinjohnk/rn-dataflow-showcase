@@ -1,3 +1,5 @@
+// A product as a grid card (shop and category feeds). The price is a LiveValue, so a refetch
+// that changes it flashes; turn on Lab > Render flashes to see which cards re-render.
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -12,12 +14,15 @@ import { Text } from '@/components/ui/text';
 import { useRenderFlash } from '@/hooks/use-render-flash';
 import { discounted, formatPrice, makerLabel } from '@/lib/format';
 import { productOptions } from '@/queries/products';
-import { radius, space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { ProductImage, sharedTag } from './product-image';
 
 const LOW_STOCK = 10;
+const BADGE_MIN_DISCOUNT = 10;
+// Below 1% the "discount" is rounding noise from the API.
+const MIN_SHOWN_DISCOUNT = 1;
 
 type Props = { product: ProductSummary; scope: string };
 
@@ -27,6 +32,7 @@ const ProductCard = ({ product, scope }: Props) => {
   const flashStyle = useRenderFlash();
   const tag = sharedTag(scope, product.id);
   const price = discounted(product.price, product.discountPercentage);
+  const isSoldOut = product.stock === 0;
 
   return (
     <Animated.View style={[{ flex: 1, borderRadius: radius.lg }, flashStyle]}>
@@ -40,6 +46,7 @@ const ProductCard = ({ product, scope }: Props) => {
         }
         style={{ padding: space.sm, gap: space.sm }}
       >
+        {/* #region Photo and badges */}
         <View>
           <ProductImage
             uri={product.thumbnail}
@@ -47,26 +54,38 @@ const ProductCard = ({ product, scope }: Props) => {
             style={{ width: '100%', aspectRatio: 1, borderRadius: radius.lg }}
           />
           <View style={{ position: 'absolute', top: space.sm, right: space.sm }}>
-            <HeartButton productId={product.id} size={15} />
+            <HeartButton productId={product.id} size={size.icon.card} />
           </View>
-          {product.discountPercentage >= 10 ? (
+          {product.discountPercentage >= BADGE_MIN_DISCOUNT ? (
             <View style={{ position: 'absolute', top: space.sm, left: space.sm }}>
               <Badge label={`-${Math.round(product.discountPercentage)}%`} tone="accent" />
             </View>
           ) : null}
         </View>
-        <View style={{ gap: 2, paddingHorizontal: 2 }}>
+        {/* #endregion Photo and badges */}
+
+        {/* #region Details */}
+        <View style={{ gap: space.xxs, paddingHorizontal: space.xxs }}>
           <Text variant="micro" tone="inkFaint" numberOfLines={1}>
             {makerLabel(product).toUpperCase()}
           </Text>
-          <Text variant="bodyStrong" numberOfLines={2} style={{ minHeight: 42 }}>
+          <Text
+            variant="bodyStrong"
+            numberOfLines={2}
+            style={{ minHeight: size.minHeight.cardTitle }}
+          >
             {product.title}
           </Text>
           <View
-            style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, marginTop: 2 }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              gap: space.sm,
+              marginTop: space.xxs,
+            }}
           >
             <LiveValue key={product.id} value={price} format={formatPrice} variant="heading" />
-            {product.discountPercentage >= 1 ? (
+            {product.discountPercentage >= MIN_SHOWN_DISCOUNT ? (
               <Text
                 variant="caption"
                 tone="inkFaint"
@@ -79,12 +98,13 @@ const ProductCard = ({ product, scope }: Props) => {
           {product.stock <= LOW_STOCK ? (
             <Text
               variant="caption"
-              style={{ color: product.stock === 0 ? theme.danger : theme.warning }}
+              style={{ color: isSoldOut ? theme.danger : theme.warning }}
             >
-              {product.stock === 0 ? 'Sold out' : `Only ${product.stock} left`}
+              {isSoldOut ? 'Sold out' : `Only ${product.stock} left`}
             </Text>
           ) : null}
         </View>
+        {/* #endregion Details */}
       </PressableScale>
     </Animated.View>
   );

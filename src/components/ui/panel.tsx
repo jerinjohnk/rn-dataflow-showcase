@@ -1,3 +1,4 @@
+// The rounded surface card most sections sit in, with an optional title and caption.
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -28,7 +29,7 @@ const Panel = ({ title, caption, children, style }: Props) => {
       ]}
     >
       {title ? (
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: space.xxs }}>
           <Text variant="heading">{title}</Text>
           {caption ? (
             <Text variant="caption" tone="inkMuted">

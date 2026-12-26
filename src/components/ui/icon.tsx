@@ -1,8 +1,12 @@
+// One icon component for both platforms: SF Symbols on iOS, Material Symbols on Android.
+// Icons are decoration here, hidden from screen readers; the control around them carries the label.
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ColorValue } from 'react-native';
 
+import { size as sizes } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+// #region Icon names
 const icons = {
   heart: { ios: 'heart', android: 'favorite_border' },
   heartFill: { ios: 'heart.fill', android: 'favorite' },
@@ -35,7 +39,9 @@ const icons = {
 } as const satisfies Record<string, { ios: string; android: string }>;
 
 type IconName = keyof typeof icons;
+// #endregion Icon names
 
+// #region Component
 type Props = {
   name: IconName;
   size?: number;
@@ -43,7 +49,7 @@ type Props = {
   weight?: SymbolViewProps['weight'];
 };
 
-const Icon = ({ name, size = 20, color, weight }: Props) => {
+const Icon = ({ name, size = sizes.icon.default, color, weight }: Props) => {
   const theme = useTheme();
   return (
     <SymbolView
@@ -58,6 +64,7 @@ const Icon = ({ name, size = 20, color, weight }: Props) => {
     />
   );
 };
+// #endregion Component
 
 export { Icon };
 export type { IconName };

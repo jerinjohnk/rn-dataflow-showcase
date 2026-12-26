@@ -1,3 +1,4 @@
+// A stack inside the search tab, so the native search bar can live in its header.
 import { Stack } from 'expo-router';
 
 const SearchLayout = () => (

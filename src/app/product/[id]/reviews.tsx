@@ -1,3 +1,5 @@
+// All reviews for a product, plus the composer. It reads the same cache entry as the product page
+// through `select`, so opening it while the product is fresh makes no request.
 import { useLocalSearchParams } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
@@ -8,7 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { ReviewComposer } from '@/features/product/review-composer';
 import { useReviewList } from '@/features/product/use-review-list';
-import { radius, space } from '@/theme/tokens';
+import { reviewKey } from '@/queries/products';
+import { radius, size, space } from '@/theme/tokens';
+
+// Clears the navigation header, which KeyboardAvoidingView doesn't know about.
+const KEYBOARD_OFFSET = 100;
 
 const ReviewsScreen = () => {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
@@ -19,7 +25,7 @@ const ReviewsScreen = () => {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={100}
+        keyboardVerticalOffset={KEYBOARD_OFFSET}
       >
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -33,11 +39,7 @@ const ReviewsScreen = () => {
           </Text>
           {query.data ? (
             items.map(({ review, pendingLabel }) => (
-              <ReviewItem
-                key={`${review.reviewerName}-${review.date}`}
-                review={review}
-                pendingLabel={pendingLabel}
-              />
+              <ReviewItem key={reviewKey(review)} review={review} pendingLabel={pendingLabel} />
             ))
           ) : query.error ? (
             <QueryErrorView
@@ -47,8 +49,8 @@ const ReviewsScreen = () => {
             />
           ) : (
             <View style={{ gap: space.md }}>
-              <Skeleton height={88} rounded={radius.md} />
-              <Skeleton height={88} rounded={radius.md} />
+              <Skeleton height={size.skeleton.review} rounded={radius.md} />
+              <Skeleton height={size.skeleton.review} rounded={radius.md} />
             </View>
           )}
         </ScrollView>

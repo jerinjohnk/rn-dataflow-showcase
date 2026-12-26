@@ -1,12 +1,50 @@
+// A − / count / + control. At 1 the minus becomes a trash icon, because the next tap removes the
+// line. It only reports the next value; the caller decides what to store.
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { duration } from '@/theme/motion';
-import { radius, space, type as typeScale } from '@/theme/tokens';
+import { type as typeScale, opacity, radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 
+const MAX_QUANTITY = 99;
+
+// #region Step button
+type StepButtonProps = {
+  icon: IconName;
+  label: string;
+  isDisabled?: boolean;
+  onPress: () => void;
+};
+
+const StepButton = ({ icon, label, isDisabled = false, onPress }: StepButtonProps) => {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={isDisabled}
+      onPress={onPress}
+      hitSlop={size.hitSlop.md}
+      style={{
+        width: size.control.stepper,
+        height: size.control.stepper,
+        borderRadius: radius.pill,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.surface,
+        opacity: isDisabled ? opacity.dimmed : 1,
+      }}
+    >
+      <Icon name={icon} size={size.icon.sm} />
+    </Pressable>
+  );
+};
+// #endregion Step button
+
+// #region Stepper
 type Props = {
   value: number;
   onChange: (value: number) => void;
@@ -14,7 +52,7 @@ type Props = {
   testID?: string;
 };
 
-const QuantityStepper = ({ value, onChange, max = 99, testID }: Props) => {
+const QuantityStepper = ({ value, onChange, max = MAX_QUANTITY, testID }: Props) => {
   const theme = useTheme();
   const step = (delta: number) => onChange(Math.min(max, Math.max(0, value + delta)));
   return (
@@ -25,29 +63,19 @@ const QuantityStepper = ({ value, onChange, max = 99, testID }: Props) => {
         alignItems: 'center',
         backgroundColor: theme.surfaceAlt,
         borderRadius: radius.pill,
-        padding: 3,
+        padding: size.inset,
       }}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Decrease quantity"
+      <StepButton
+        icon={value === 1 ? 'trash' : 'minus'}
+        label="Decrease quantity"
         onPress={() => step(-1)}
-        hitSlop={6}
-        style={{
-          width: 30,
-          height: 30,
-          borderRadius: 15,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: theme.surface,
-        }}
-      >
-        <Icon name={value === 1 ? 'trash' : 'minus'} size={14} />
-      </Pressable>
+      />
+      {/* The number rolls: the old one slides up and out as the new one slides in. */}
       <LayoutAnimationConfig skipEntering>
         <View
           style={{
-            minWidth: 34,
+            minWidth: size.column.stepperValue,
             alignItems: 'center',
             overflow: 'hidden',
             marginHorizontal: space.xs,
@@ -63,26 +91,15 @@ const QuantityStepper = ({ value, onChange, max = 99, testID }: Props) => {
           </Animated.Text>
         </View>
       </LayoutAnimationConfig>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Increase quantity"
-        disabled={value >= max}
+      <StepButton
+        icon="plus"
+        label="Increase quantity"
+        isDisabled={value >= max}
         onPress={() => step(1)}
-        hitSlop={6}
-        style={{
-          width: 30,
-          height: 30,
-          borderRadius: 15,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: theme.surface,
-          opacity: value >= max ? 0.4 : 1,
-        }}
-      >
-        <Icon name="plus" size={14} />
-      </Pressable>
+      />
     </View>
   );
 };
+// #endregion Stepper
 
 export { QuantityStepper };

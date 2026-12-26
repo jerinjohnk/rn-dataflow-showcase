@@ -1,6 +1,8 @@
+// A section title with an optional "See all"-style action on the right.
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { space } from '@/theme/tokens';
+import { size, space } from '@/theme/tokens';
 
 import { Text } from './text';
 
@@ -8,7 +10,7 @@ type Props = {
   title: string;
   actionLabel?: string;
   onAction?: () => void;
-  right?: React.ReactNode;
+  right?: ReactNode;
 };
 
 const SectionHeader = ({ title, actionLabel, onAction, right }: Props) => (
@@ -27,7 +29,12 @@ const SectionHeader = ({ title, actionLabel, onAction, right }: Props) => (
     </Text>
     {right}
     {actionLabel ? (
-      <Pressable hitSlop={8} onPress={onAction} accessibilityRole="button">
+      <Pressable
+        hitSlop={size.hitSlop.lg}
+        onPress={onAction}
+        accessibilityRole="button"
+        accessibilityLabel={`${actionLabel}, ${title}`}
+      >
         <Text variant="caption" tone="inkMuted">
           {actionLabel}
         </Text>

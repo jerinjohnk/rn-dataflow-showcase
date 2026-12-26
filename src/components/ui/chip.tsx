@@ -1,4 +1,5 @@
-import { radius, space } from '@/theme/tokens';
+// A pill you tap to pick something (a category, a search suggestion). Selected inverts the colours.
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { PressableScale } from './pressable-scale';
@@ -16,11 +17,11 @@ const Chip = ({ label, selected = false, onPress, testID }: Props) => {
       onPress={onPress}
       style={{
         paddingHorizontal: space.lg,
-        height: 36,
+        height: size.control.chip,
         justifyContent: 'center',
         borderRadius: radius.pill,
         backgroundColor: selected ? theme.ink : theme.surface,
-        borderWidth: 1,
+        borderWidth: size.hairline,
         borderColor: selected ? theme.ink : theme.line,
       }}
     >

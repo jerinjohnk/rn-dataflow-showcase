@@ -1,45 +1,50 @@
+// Toast notices ("Order placed", "Review not posted") and the offline banner, stacked
+// above the tab bar. Code anywhere posts a notice to the session store; this shows it.
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useNoticeActions, useNotices } from '@/store/hooks';
 import type { Notice } from '@/store/session-store';
-import { duration, easeOut } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { duration, easeOut, hold } from '@/theme/motion';
+import { elevation, radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { OfflineBanner } from './offline-banner';
 
-const AUTO_DISMISS_MS = 5000;
-const ACTION_DISMISS_MS = 10_000;
-const TAB_BAR_CLEARANCE = 64;
+// #region Toast
+const TONE_ICON: Record<Notice['tone'], IconName> = {
+  success: 'check',
+  info: 'info',
+  danger: 'warning',
+};
 
 const NoticeToast = ({ notice }: { notice: Notice }) => {
   const theme = useTheme();
   const { dismissed } = useNoticeActions();
 
   const { action } = notice;
+  const spoken = [notice.title, notice.body].filter(Boolean).join('. ');
 
+  // A toast appears without focus moving to it, so screen readers are told explicitly.
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(
-      [notice.title, notice.body].filter(Boolean).join('. '),
-    );
-  }, [notice.title, notice.body]);
+    AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
 
+  // One with a button stays longer: the user needs time to reach it.
   useEffect(() => {
     const timer = setTimeout(
       () => dismissed(notice.id),
-      action ? ACTION_DISMISS_MS : AUTO_DISMISS_MS,
+      action ? hold.noticeWithAction : hold.notice,
     );
     return () => clearTimeout(timer);
   }, [action, dismissed, notice.id]);
 
-  const accent = { success: theme.success, info: theme.info, danger: theme.danger }[notice.tone];
-  const icon = notice.tone === 'success' ? 'check' : notice.tone === 'danger' ? 'warning' : 'info';
+  const accent = theme[notice.tone];
 
   return (
     <Animated.View
@@ -54,28 +59,28 @@ const NoticeToast = ({ notice }: { notice: Notice }) => {
         paddingLeft: space.lg,
         borderRadius: radius.lg,
         backgroundColor: theme.ink,
-        shadowColor: '#000',
-        shadowOpacity: 0.18,
-        shadowRadius: 16,
-        shadowOffset: { width: 0, height: 8 },
+        shadowColor: theme.shadow,
+        ...elevation.toast,
       }}
     >
       <View
         style={{
-          width: 28,
-          height: 28,
-          borderRadius: 14,
+          width: size.badge.notice,
+          height: size.badge.notice,
+          borderRadius: radius.pill,
           backgroundColor: accent,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Icon name={icon} size={14} color={theme.onAccent} />
+        <Icon name={TONE_ICON[notice.tone]} size={size.icon.sm} color={theme.onAccent} />
       </View>
       <Pressable
         style={{ flex: 1 }}
         onPress={() => dismissed(notice.id)}
         accessibilityRole="button"
+        accessibilityLabel={spoken}
+        accessibilityHint="Dismisses the notice"
       >
         <Text variant="bodyStrong" style={{ color: theme.background }}>
           {notice.title}
@@ -89,13 +94,14 @@ const NoticeToast = ({ notice }: { notice: Notice }) => {
       {action ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={action.label}
           onPress={() => {
             dismissed(notice.id);
             router.push(action.href);
           }}
           style={{
             paddingHorizontal: space.md,
-            height: 32,
+            height: size.control.action,
             borderRadius: radius.pill,
             backgroundColor: theme.background,
             justifyContent: 'center',
@@ -109,7 +115,10 @@ const NoticeToast = ({ notice }: { notice: Notice }) => {
     </Animated.View>
   );
 };
+// #endregion
 
+// #region Host
+// Sits above the tab bar on every screen: up to three notices, then the offline banner.
 const NoticeHost = () => {
   const insets = useSafeAreaInsets();
   const notices = useNotices();
@@ -120,7 +129,7 @@ const NoticeHost = () => {
         position: 'absolute',
         left: space.lg,
         right: space.lg,
-        bottom: insets.bottom + TAB_BAR_CLEARANCE,
+        bottom: insets.bottom + size.layout.tabBarClearance,
         gap: space.sm,
       }}
     >
@@ -131,5 +140,6 @@ const NoticeHost = () => {
     </View>
   );
 };
+// #endregion
 
 export { NoticeHost };

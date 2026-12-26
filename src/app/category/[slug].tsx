@@ -1,7 +1,9 @@
+// One category's products: the same infinite feed hook as the shop tab, with a different key.
 import { FlashList } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import type { ProductSummary } from '@/api/schemas';
 import { FreshnessPill } from '@/components/feedback/freshness-pill';
 import { QueryErrorView } from '@/components/feedback/query-error-view';
 import { RefetchErrorBanner } from '@/components/feedback/refetch-error-banner';
@@ -11,11 +13,16 @@ import { ProductGridSkeleton } from '@/components/product/product-card-skeleton'
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { useProductFeed } from '@/features/shop/use-product-feed';
-import { space } from '@/theme/tokens';
+import { size, space } from '@/theme/tokens';
+
+// Start the next page when the user is within 60% of a screen of the end.
+const LOAD_MORE_THRESHOLD = 0.6;
+
+const productKey = (product: ProductSummary) => String(product.id);
 
 const CategoryScreen = () => {
   const { slug, name } = useLocalSearchParams<{ slug: string; name?: string }>();
-  const { products, query, pull, phase, showRefetchError, loadMore } = useProductFeed(slug);
+  const { products, query, queryKey, pull, phase, loadMore } = useProductFeed(slug);
 
   const header = (
     <View style={{ paddingHorizontal: space.sm, paddingBottom: space.md, gap: space.md }}>
@@ -25,11 +32,7 @@ const CategoryScreen = () => {
         </Text>
         <FreshnessPill query={query} />
       </View>
-      <RefetchErrorBanner
-        visible={showRefetchError}
-        dataUpdatedAt={query.dataUpdatedAt}
-        onRetry={() => query.refetch()}
-      />
+      <RefetchErrorBanner query={query} queryKey={queryKey} />
     </View>
   );
 
@@ -40,7 +43,7 @@ const CategoryScreen = () => {
         <FlashList
           data={products}
           numColumns={2}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={productKey}
           renderItem={({ item }) => <ProductCard product={item} scope={`category-${slug}`} />}
           ListHeaderComponent={header}
           ListFooterComponent={
@@ -54,12 +57,12 @@ const CategoryScreen = () => {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{ paddingHorizontal: space.md, paddingTop: space.sm }}
           onEndReached={loadMore}
-          onEndReachedThreshold={0.6}
-          refreshing={pull.refreshing}
+          onEndReachedThreshold={LOAD_MORE_THRESHOLD}
+          refreshing={pull.isRefreshing}
           onRefresh={pull.onRefresh}
         />
       ) : phase === 'loading' ? (
-        <View style={{ paddingTop: 110 }}>
+        <View style={{ paddingTop: size.layout.categoryOverlap }}>
           <ProductGridSkeleton />
         </View>
       ) : (

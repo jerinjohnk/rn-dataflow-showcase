@@ -1,3 +1,4 @@
+// The saved tab: ids from Zustand (persisted), each row reading its product from the query cache.
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutLeft, LinearTransition } from 'react-native-reanimated';

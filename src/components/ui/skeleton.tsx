@@ -1,3 +1,4 @@
+// A grey block that stands in for content still loading. The shimmer stops under Reduce Motion.
 import { useEffect } from 'react';
 import type { DimensionValue, StyleProp, ViewStyle } from 'react-native';
 import Animated, {
@@ -22,13 +23,13 @@ type Props = {
 
 const Skeleton = ({ width = '100%', height, rounded = radius.sm, style }: Props) => {
   const theme = useTheme();
-  const reduceMotion = useReducedMotion();
+  const isReducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (isReducedMotion) return;
     progress.set(withRepeat(withTiming(1, { duration: duration.shimmer }), -1, true));
-  }, [progress, reduceMotion]);
+  }, [progress, isReducedMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(

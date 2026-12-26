@@ -1,3 +1,5 @@
+// A centred icon, title, body and optional button: the shared layout for empty, error
+// and "not found" screens.
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -5,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { duration } from '@/theme/motion';
-import { space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 type Props = {
@@ -35,22 +37,26 @@ const StateView = ({
     >
       <View
         style={{
-          width: 64,
-          height: 64,
-          borderRadius: 32,
+          width: size.badge.state,
+          height: size.badge.state,
+          borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: tone === 'danger' ? theme.dangerSoft : theme.surfaceAlt,
           marginBottom: space.sm,
         }}
       >
-        <Icon name={icon} size={26} color={tone === 'danger' ? theme.danger : theme.inkMuted} />
+        <Icon
+          name={icon}
+          size={size.icon.xxl}
+          color={tone === 'danger' ? theme.danger : theme.inkMuted}
+        />
       </View>
       <Text variant="title" style={{ textAlign: 'center' }}>
         {title}
       </Text>
       {body ? (
-        <Text tone="inkMuted" style={{ textAlign: 'center', maxWidth: 300 }}>
+        <Text tone="inkMuted" style={{ textAlign: 'center', maxWidth: size.column.readable }}>
           {body}
         </Text>
       ) : null}

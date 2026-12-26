@@ -1,3 +1,5 @@
+// The full-screen error for a query that has no data to show. The words and whether to
+// offer "Try again" come from describeError, so every screen fails the same way.
 import { describeError } from '@/lib/describe-error';
 
 import { StateView } from './state-view';

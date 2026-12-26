@@ -1,3 +1,5 @@
+// Badges that spell out a query's raw flags (status, fetchStatus, stale, failures).
+// Used in the Lab so you can watch TanStack Query's state machine as it moves.
 import { View } from 'react-native';
 
 import { Badge, type Tone } from '@/components/ui/badge';

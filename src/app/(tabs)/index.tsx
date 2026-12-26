@@ -1,6 +1,9 @@
+// The shop tab: an infinite, two-column product feed under a header of categories and top-rated
+// picks. Saved data shows at once; a failed refresh keeps it on screen with a banner.
 import { FlashList } from '@shopify/flash-list';
 import { View } from 'react-native';
 
+import type { ProductSummary } from '@/api/schemas';
 import { FreshnessPill } from '@/components/feedback/freshness-pill';
 import { QueryErrorView } from '@/components/feedback/query-error-view';
 import { RefetchErrorBanner } from '@/components/feedback/refetch-error-banner';
@@ -17,11 +20,16 @@ import { useBottomSpacing } from '@/hooks/use-bottom-spacing';
 import { space } from '@/theme/tokens';
 
 const SCOPE = 'shop';
+// Start the next page when the user is within 60% of a screen of the end.
+const LOAD_MORE_THRESHOLD = 0.6;
+
+const productKey = (product: ProductSummary) => String(product.id);
 
 const ShopScreen = () => {
   const bottomSpacing = useBottomSpacing();
-  const { products, query, pull, phase, showRefetchError, loadMore } = useProductFeed();
+  const { products, query, queryKey, pull, phase, loadMore } = useProductFeed();
 
+  // Shared by every phase, so the categories and carousel stay put while the feed loads or fails.
   const header = (
     <View>
       <TabHeader
@@ -29,11 +37,7 @@ const ShopScreen = () => {
         title="FreshCart"
         right={<FreshnessPill query={query} />}
       />
-      <RefetchErrorBanner
-        visible={showRefetchError}
-        dataUpdatedAt={query.dataUpdatedAt}
-        onRetry={() => query.refetch()}
-      />
+      <RefetchErrorBanner query={query} queryKey={queryKey} />
       <View style={{ gap: space.xl, paddingBottom: space.lg }}>
         <CategoryChips />
         <FeaturedCarousel />
@@ -49,7 +53,7 @@ const ShopScreen = () => {
           testID="shop-feed"
           data={products}
           numColumns={2}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={productKey}
           renderItem={({ item }) => <ProductCard product={item} scope={SCOPE} />}
           ListHeaderComponent={<View style={{ marginHorizontal: -space.md }}>{header}</View>}
           ListFooterComponent={
@@ -62,8 +66,8 @@ const ShopScreen = () => {
           }
           contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: bottomSpacing }}
           onEndReached={loadMore}
-          onEndReachedThreshold={0.6}
-          refreshing={pull.refreshing}
+          onEndReachedThreshold={LOAD_MORE_THRESHOLD}
+          refreshing={pull.isRefreshing}
           onRefresh={pull.onRefresh}
           contentInsetAdjustmentBehavior="never"
         />

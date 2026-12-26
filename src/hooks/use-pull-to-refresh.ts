@@ -1,16 +1,18 @@
+// The spinner for pull-to-refresh. It tracks only the pull, not query.isFetching, so a background
+// refetch never makes the list jump down to show a spinner nobody asked for.
 import { useState } from 'react';
 
 const usePullToRefresh = (refetch: () => Promise<unknown>) => {
-  const [refreshing, setRefreshing] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const onRefresh = async () => {
-    setRefreshing(true);
+    setIsRefreshing(true);
     try {
       await refetch();
     } finally {
-      setRefreshing(false);
+      setIsRefreshing(false);
     }
   };
-  return { refreshing, onRefresh };
+  return { isRefreshing, onRefresh };
 };
 
 export { usePullToRefresh };

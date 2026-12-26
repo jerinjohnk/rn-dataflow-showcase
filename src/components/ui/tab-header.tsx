@@ -1,3 +1,4 @@
+// The large title at the top of each tab, below the safe area, with an optional eyebrow line.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

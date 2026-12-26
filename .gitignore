@@ -42,8 +42,8 @@ example
 /ios
 /android
 
-# blog
-blog
+# blog: raw screen recordings stay local; the post, its images and tools are tracked
+blog/raw/
 
 # argent screen recordings
 .argent/

@@ -1,3 +1,5 @@
+// The Lab's live list of requests: method, path, status and time, coloured by result.
+// Fed by src/api/client.ts through the session store.
 import { useIsFocused } from 'expo-router';
 import { View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
@@ -6,8 +8,11 @@ import { Text } from '@/components/ui/text';
 import { useRequestLog } from '@/store/hooks';
 import type { RequestLogEntry } from '@/store/session-store';
 import { duration } from '@/theme/motion';
-import { space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+
+// The `select=` field list is the same on every request, so the log hides it.
+const shortPath = (path: string) => path.split('&select=')[0];
 
 const RequestLogRow = ({ entry }: { entry: RequestLogEntry }) => {
   const theme = useTheme();
@@ -30,12 +35,19 @@ const RequestLogRow = ({ entry }: { entry: RequestLogEntry }) => {
       layout={LinearTransition.duration(duration.fast)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}
     >
-      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} />
-      <Text variant="mono" tone="inkMuted" style={{ width: 34 }}>
+      <View
+        style={{
+          width: size.dot,
+          height: size.dot,
+          borderRadius: radius.pill,
+          backgroundColor: color,
+        }}
+      />
+      <Text variant="mono" tone="inkMuted" style={{ width: size.column.status }}>
         {entry.method}
       </Text>
       <Text variant="mono" numberOfLines={1} style={{ flex: 1 }}>
-        {entry.path.split('&select=')[0]}
+        {shortPath(entry.path)}
       </Text>
       <Text variant="mono" style={{ color }}>
         {result}
@@ -45,7 +57,10 @@ const RequestLogRow = ({ entry }: { entry: RequestLogEntry }) => {
 };
 
 const RequestLog = ({ limit = 10 }: { limit?: number }) => {
+  // Off screen the hook returns a constant empty list, so the log stops re-rendering.
+  // #region c1:request-log-use
   const entries = useRequestLog(useIsFocused()).slice(0, limit);
+  // #endregion c1:request-log-use
 
   if (entries.length === 0) {
     return (
@@ -56,7 +71,7 @@ const RequestLog = ({ limit = 10 }: { limit?: number }) => {
   }
 
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: space.xsPlus }}>
       {entries.map((entry) => (
         <RequestLogRow key={entry.id} entry={entry} />
       ))}

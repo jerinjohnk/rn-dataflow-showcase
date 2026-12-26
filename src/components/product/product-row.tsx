@@ -1,3 +1,5 @@
+// A product as a full-width row (cart, saved, search). Pressing in prefetches the product, so by
+// the time the finger lifts the detail page usually has its data. `right` holds a row's own control.
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -11,7 +13,8 @@ import { Text } from '@/components/ui/text';
 import { useRenderFlash } from '@/hooks/use-render-flash';
 import { discounted, formatPrice, makerLabel } from '@/lib/format';
 import { productOptions } from '@/queries/products';
-import { radius, space } from '@/theme/tokens';
+import { scale } from '@/theme/motion';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { ProductImage, sharedTag } from './product-image';
@@ -37,14 +40,17 @@ const ProductRow = ({ product, scope, right, subtitle }: Props) => {
         flashStyle,
       ]}
     >
+      {/* #region c1:prefetch */}
       <PressableScale
         testID={`row-${scope}-${product.id}`}
-        pressedScale={0.98}
+        pressedScale={scale.pressSubtle}
         onPressIn={() => queryClient.prefetchQuery(productOptions(product.id))}
         onPress={() =>
           router.push({ pathname: '/product/[id]', params: { id: String(product.id), tag } })
         }
+        // #endregion c1:prefetch
         accessibilityRole="button"
+        accessibilityLabel={product.title}
         style={{
           flex: 1,
           flexDirection: 'row',
@@ -56,21 +62,23 @@ const ProductRow = ({ product, scope, right, subtitle }: Props) => {
         <ProductImage
           uri={product.thumbnail}
           tag={tag}
-          style={{ width: 76, height: 76, borderRadius: radius.md }}
+          style={{ width: size.thumb.sm, height: size.thumb.sm, borderRadius: radius.md }}
         />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <Text variant="bodyStrong" numberOfLines={2}>
             {product.title}
           </Text>
           <Text variant="caption" tone="inkMuted" numberOfLines={1}>
             {subtitle ?? makerLabel(product)}
           </Text>
+          {/* #region c1:live-value */}
           <LiveValue
             key={product.id}
             value={discounted(product.price, product.discountPercentage)}
             format={formatPrice}
             variant="bodyStrong"
           />
+          {/* #endregion c1:live-value */}
         </View>
       </PressableScale>
       {right}

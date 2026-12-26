@@ -1,7 +1,10 @@
+// Turns any error a query can throw into the words and icon the user sees, and whether
+// a "Try again" button makes sense. One place, so every screen says the same thing.
 import { ZodError } from 'zod';
 
 import { HttpError, OfflineError } from '@/api/client';
 import type { IconName } from '@/components/ui/icon';
+import { canRecover } from '@/queries/auto-retry';
 
 type ErrorCopy = { icon: IconName; title: string; body: string; canRetry: boolean };
 
@@ -34,7 +37,7 @@ const describeError = (error: unknown): ErrorCopy => {
     return {
       icon: 'warning',
       title: 'Something went wrong',
-      body: `The server answered ${error.status}. We already retried twice.`,
+      body: `The server answered ${error.status}.${canRecover(error) ? ' We’ll keep trying in the background.' : ''}`,
       canRetry: true,
     };
   }

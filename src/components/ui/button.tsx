@@ -1,14 +1,17 @@
+// The app's button. Besides the usual variants it has a `state` (pending, success, error), so a
+// mutation's status maps straight onto it and the label cross-fades when the state changes.
 import { ActivityIndicator, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { duration } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { opacity, radius, size as sizes, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { Icon, type IconName } from './icon';
 import { PressableScale } from './pressable-scale';
 import { Text } from './text';
 
+// #region Types
 type ButtonState = 'idle' | 'pending' | 'success' | 'error';
 
 type Props = {
@@ -24,20 +27,36 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
+// #endregion Types
 
-const Button = ({
-  label,
-  onPress,
-  variant = 'primary',
-  size = 'md',
-  state = 'idle',
-  pendingLabel,
-  successLabel,
-  icon,
-  disabled = false,
-  style,
-  testID,
-}: Props) => {
+// #region Helpers
+const labelFor = (state: ButtonState, { label, pendingLabel, successLabel }: Props) => {
+  if (state === 'pending') return pendingLabel ?? label;
+  if (state === 'success') return successLabel ?? label;
+  return label;
+};
+
+// Pending shows a spinner instead of an icon; success and error replace the button's own icon.
+const iconFor = (state: ButtonState, icon?: IconName): IconName | undefined => {
+  if (state === 'pending') return undefined;
+  if (state === 'success') return 'check';
+  if (state === 'error') return 'warning';
+  return icon;
+};
+// #endregion Helpers
+
+// #region Component
+const Button = (props: Props) => {
+  const {
+    onPress,
+    variant = 'primary',
+    size = 'md',
+    state = 'idle',
+    icon,
+    disabled = false,
+    style,
+    testID,
+  } = props;
   const theme = useTheme();
   const palette = {
     primary: { bg: theme.ink, fg: theme.background },
@@ -45,45 +64,38 @@ const Button = ({
     ghost: { bg: 'transparent', fg: theme.ink },
     danger: { bg: theme.dangerSoft, fg: theme.danger },
   }[variant];
+  const isPending = state === 'pending';
+  const isResult = state === 'success' || state === 'error';
   const bg = state === 'success' ? theme.success : state === 'error' ? theme.danger : palette.bg;
-  const fg = state === 'success' || state === 'error' ? theme.onAccent : palette.fg;
-  const inactive = disabled || state === 'pending';
-  const text =
-    state === 'pending'
-      ? (pendingLabel ?? label)
-      : state === 'success'
-        ? (successLabel ?? label)
-        : label;
-  const leading =
-    state === 'pending'
-      ? null
-      : state === 'success'
-        ? 'check'
-        : state === 'error'
-          ? 'warning'
-          : icon;
+  const fg = isResult ? theme.onAccent : palette.fg;
+  const isInactive = disabled || isPending;
+  const isMedium = size === 'md';
+  const text = labelFor(state, props);
+  const leadingIcon = iconFor(state, icon);
 
   return (
     <PressableScale
       testID={testID}
       accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: state === 'pending' }}
-      disabled={inactive}
+      accessibilityLabel={text}
+      accessibilityState={{ disabled: isInactive, busy: isPending }}
+      disabled={isInactive}
       onPress={onPress}
       haptic
       style={[
         {
-          height: size === 'md' ? 52 : 38,
-          paddingHorizontal: size === 'md' ? space.xl : space.md,
+          height: isMedium ? sizes.control.buttonMd : sizes.control.buttonSm,
+          paddingHorizontal: isMedium ? space.xl : space.md,
           borderRadius: radius.pill,
           backgroundColor: bg,
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? opacity.disabled : 1,
           alignItems: 'center',
           justifyContent: 'center',
         },
         style,
       ]}
     >
+      {/* Keyed by state, so each state change cross-fades the content; no fade on first mount. */}
       <LayoutAnimationConfig skipEntering>
         <Animated.View
           key={state}
@@ -91,9 +103,15 @@ const Button = ({
           exiting={FadeOut.duration(duration.instant)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}
         >
-          {state === 'pending' ? <ActivityIndicator color={fg} size="small" /> : null}
-          {leading ? <Icon name={leading} size={size === 'md' ? 18 : 15} color={fg} /> : null}
-          <Text variant={size === 'md' ? 'bodyStrong' : 'caption'} style={{ color: fg }}>
+          {isPending ? <ActivityIndicator color={fg} size="small" /> : null}
+          {leadingIcon ? (
+            <Icon
+              name={leadingIcon}
+              size={isMedium ? sizes.icon.lg : sizes.icon.card}
+              color={fg}
+            />
+          ) : null}
+          <Text variant={isMedium ? 'bodyStrong' : 'caption'} style={{ color: fg }}>
             {text}
           </Text>
         </Animated.View>
@@ -101,6 +119,7 @@ const Button = ({
     </PressableScale>
   );
 };
+// #endregion Component
 
 export { Button };
 export type { ButtonState };

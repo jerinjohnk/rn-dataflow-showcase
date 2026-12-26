@@ -1,12 +1,18 @@
+// What the user chose, kept on disk: cart, saved items, Network Lab switches. One Zustand
+// store split into namespaced slices (`cart`, `saved`, `lab`, `server`); each slice keeps
+// its actions next to its data, created once, so components can select them without
+// re-rendering. Server data never lives here: that's TanStack Query's job.
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Review } from '@/api/schemas';
 import { kvStorage } from '@/lib/storage';
 
+// #region Types
 type ServerPatch = { price?: number; stock?: number; rating?: number; reviews?: Review[] };
 
 type CartSlice = {
+  // product id → quantity, plus the order the products were added in (newest first)
   lines: Record<number, number>;
   order: number[];
   actions: {
@@ -39,6 +45,7 @@ type LabSlice = {
   };
 };
 
+// Writes DummyJSON accepts but forgets; see src/api/products.ts, "Fake server state".
 type ServerSlice = {
   patches: Record<number, ServerPatch>;
   actions: {
@@ -53,27 +60,35 @@ type AppState = {
   lab: LabSlice;
   server: ServerSlice;
 };
+// #endregion
 
 const useAppStore = create<AppState>()(
   persist(
     (set) => {
+      // Every action goes through `update`: it touches one slice, and returning the slice
+      // unchanged skips the update, so no selector re-runs for a no-op.
+      // #region c1:store-update
       const update = <K extends keyof AppState>(key: K, fn: (slice: AppState[K]) => AppState[K]) =>
         set((state) => {
           const next = fn(state[key]);
           return next === state[key] ? state : { [key]: next };
         });
+      // #endregion c1:store-update
 
       return {
+        // #region Cart slice
         cart: {
           lines: {},
           order: [],
           actions: {
+            // #region c1:cart-added
             added: (id) =>
               update('cart', (cart) => ({
                 ...cart,
                 lines: { ...cart.lines, [id]: (cart.lines[id] ?? 0) + 1 },
                 order: cart.lines[id] ? cart.order : [id, ...cart.order],
               })),
+            // #endregion c1:cart-added
             quantityChanged: (id, quantity) =>
               update('cart', (cart) => {
                 if (cart.lines[id] === quantity) return cart;
@@ -89,6 +104,7 @@ const useAppStore = create<AppState>()(
                 const { [id]: _removed, ...lines } = cart.lines;
                 return { ...cart, lines, order: cart.order.filter((x) => x !== id) };
               }),
+            // #region c1:cart-ordered
             ordered: (ordered) =>
               update('cart', (cart) => {
                 const lines = { ...cart.lines };
@@ -99,12 +115,16 @@ const useAppStore = create<AppState>()(
                 }
                 return { ...cart, lines, order: cart.order.filter((id) => id in lines) };
               }),
+            // #endregion c1:cart-ordered
             cleared: () =>
               update('cart', (cart) =>
                 cart.order.length ? { ...cart, lines: {}, order: [] } : cart,
               ),
           },
         },
+        // #endregion
+
+        // #region Saved slice
         saved: {
           ids: [],
           actions: {
@@ -117,6 +137,9 @@ const useAppStore = create<AppState>()(
               })),
           },
         },
+        // #endregion
+
+        // #region Lab slice
         lab: {
           latencyMs: 0,
           failNext: 0,
@@ -136,6 +159,9 @@ const useAppStore = create<AppState>()(
               update('lab', (lab) => ({ ...lab, renderFlash: !lab.renderFlash })),
           },
         },
+        // #endregion
+
+        // #region Server slice
         server: {
           patches: {},
           actions: {
@@ -147,9 +173,13 @@ const useAppStore = create<AppState>()(
             reset: () => update('server', (server) => ({ ...server, patches: {} })),
           },
         },
+        // #endregion
       };
     },
     {
+      // Only data is saved, never actions. The failure switches are left out on purpose:
+      // a restart should never come back to a server that fails every request.
+      // #region c1:persist-config
       name: 'freshcart:app',
       version: 1,
       storage: createJSONStorage(() => kvStorage),
@@ -163,6 +193,9 @@ const useAppStore = create<AppState>()(
         },
         server: { patches: state.server.patches },
       }),
+      // #endregion c1:persist-config
+      // The default merge is shallow and would replace each slice, actions included.
+      // Merging one level down keeps the actions and restores only the saved fields.
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Record<keyof AppState, object>>;
         return {
@@ -177,6 +210,7 @@ const useAppStore = create<AppState>()(
   ),
 );
 
+// For code outside React (API client, mutation callbacks) that reads or acts once.
 const getAppState = () => useAppStore.getState();
 
 export { getAppState, useAppStore };

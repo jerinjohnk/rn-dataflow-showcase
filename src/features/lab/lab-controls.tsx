@@ -1,3 +1,6 @@
+// The Network Lab switches: latency, offline, and failing requests on purpose. They only
+// write to the `lab` slice of the store; src/api/client.ts reads it on every request.
+import type { ReactNode } from 'react';
 import { Switch, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -7,12 +10,37 @@ import { useFailAll, useFailNext, useLabActions, useLabOffline, useLatency } fro
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-const LATENCIES = [
-  { ms: 0, label: 'Real' },
-  { ms: 300, label: '300 ms' },
-  { ms: 1500, label: '1.5 s' },
-  { ms: 4000, label: '4 s' },
+// #region Latency presets
+const LATENCY = { real: 0, light: 300, slow: 1500, verySlow: 4000 } as const;
+
+const LATENCY_CHIPS = [
+  { ms: LATENCY.real, label: 'Real' },
+  { ms: LATENCY.light, label: '300 ms' },
+  { ms: LATENCY.slow, label: '1.5 s' },
+  { ms: LATENCY.verySlow, label: '4 s' },
 ];
+// #endregion
+
+// #region Rows
+const SettingRow = ({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: ReactNode;
+}) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+    <View style={{ flex: 1 }}>
+      <Text variant="bodyStrong">{label}</Text>
+      <Text variant="caption" tone="inkMuted">
+        {hint}
+      </Text>
+    </View>
+    {children}
+  </View>
+);
 
 const ToggleRow = ({
   label,
@@ -29,13 +57,7 @@ const ToggleRow = ({
 }) => {
   const theme = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-      <View style={{ flex: 1 }}>
-        <Text variant="bodyStrong">{label}</Text>
-        <Text variant="caption" tone="inkMuted">
-          {hint}
-        </Text>
-      </View>
+    <SettingRow label={label} hint={hint}>
       <Switch
         testID={testID}
         accessibilityLabel={label}
@@ -43,10 +65,13 @@ const ToggleRow = ({
         onValueChange={onToggle}
         trackColor={{ true: theme.accent, false: theme.surfaceAlt }}
       />
-    </View>
+    </SettingRow>
   );
 };
+// #endregion
 
+// #region Controls
+// `compact` (the scenario screen) leaves out "Fail every request" to keep that panel short.
 const LabControls = ({ compact = false }: { compact?: boolean }) => {
   const latency = useLatency();
   const failNext = useFailNext();
@@ -59,7 +84,7 @@ const LabControls = ({ compact = false }: { compact?: boolean }) => {
       <View style={{ gap: space.sm }}>
         <Text variant="bodyStrong">Latency</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {LATENCIES.map(({ ms, label }) => (
+          {LATENCY_CHIPS.map(({ ms, label }) => (
             <Chip
               key={ms}
               label={label}
@@ -85,13 +110,10 @@ const LabControls = ({ compact = false }: { compact?: boolean }) => {
           onToggle={actions.failAllToggled}
         />
       )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="bodyStrong">Fail next requests</Text>
-          <Text variant="caption" tone="inkMuted">
-            {failNext ? `${failNext} queued to fail` : 'Next request succeeds'}
-          </Text>
-        </View>
+      <SettingRow
+        label="Fail next requests"
+        hint={failNext ? `${failNext} queued to fail` : 'Next request succeeds'}
+      >
         <Button
           testID="fail-next-1"
           label="+1"
@@ -106,9 +128,10 @@ const LabControls = ({ compact = false }: { compact?: boolean }) => {
           variant="secondary"
           onPress={() => actions.failNextQueued(3)}
         />
-      </View>
+      </SettingRow>
     </View>
   );
 };
+// #endregion
 
-export { LabControls };
+export { LATENCY, LabControls };

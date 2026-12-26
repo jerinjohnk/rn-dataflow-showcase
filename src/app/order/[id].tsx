@@ -1,3 +1,5 @@
+// The order confirmation. Checkout wrote the server's order into the query cache, so this screen
+// reads it without a request. Orders are not persisted, so after a restart it explains that instead.
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, ScrollView, View } from 'react-native';
@@ -5,16 +7,16 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { StateView } from '@/components/feedback/state-view';
 import { Button } from '@/components/ui/button';
+import { Divider } from '@/components/ui/divider';
 import { Icon } from '@/components/ui/icon';
+import { Panel } from '@/components/ui/panel';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { formatPrice } from '@/lib/format';
 import { orderOptions } from '@/queries/products';
 import { duration, spring } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-const STAGGER_MS = 60;
 
 const OrderScreen = () => {
   const theme = useTheme();
@@ -41,19 +43,20 @@ const OrderScreen = () => {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: space.xl, gap: space.lg }}
       >
+        {/* #region Confirmation */}
         <Animated.View
           entering={ZoomIn.springify().damping(spring.pop.damping)}
           style={{
             alignSelf: 'center',
-            width: 84,
-            height: 84,
-            borderRadius: 42,
+            width: size.badge.hero,
+            height: size.badge.hero,
+            borderRadius: radius.pill,
             backgroundColor: theme.success,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon name="check" size={40} color={theme.onAccent} weight="bold" />
+          <Icon name="check" size={size.icon.hero} color={theme.onAccent} weight="bold" />
         </Animated.View>
         <View style={{ alignItems: 'center', gap: space.xs }}>
           <Text variant="title">Order #{order.id}</Text>
@@ -62,25 +65,21 @@ const OrderScreen = () => {
             request.
           </Text>
         </View>
-        <View
-          style={{
-            backgroundColor: theme.surface,
-            borderRadius: radius.lg,
-            padding: space.lg,
-            gap: space.md,
-          }}
-        >
+        {/* #endregion Confirmation */}
+
+        {/* #region Lines */}
+        <Panel>
           {order.products.map((line, index) => (
             <Animated.View
               key={line.id}
-              entering={FadeInDown.delay(index * STAGGER_MS).duration(duration.base)}
+              entering={FadeInDown.delay(index * duration.stagger).duration(duration.base)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
             >
               <Image
                 source={{ uri: line.thumbnail }}
                 style={{
-                  width: 44,
-                  height: 44,
+                  width: size.badge.line,
+                  height: size.badge.line,
                   borderRadius: radius.sm,
                   backgroundColor: theme.imageBg,
                 }}
@@ -91,7 +90,7 @@ const OrderScreen = () => {
               <Text variant="bodyStrong">{formatPrice(line.price * line.quantity)}</Text>
             </Animated.View>
           ))}
-          <View style={{ height: 1, backgroundColor: theme.line }} />
+          <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text variant="heading">Paid</Text>
             <Text variant="title">{formatPrice(order.discountedTotal)}</Text>
@@ -99,7 +98,8 @@ const OrderScreen = () => {
           <Text variant="caption" tone="inkFaint">
             Charged amount as calculated by the server. It wins over the app’s estimate.
           </Text>
-        </View>
+        </Panel>
+        {/* #endregion Lines */}
         <Button testID="order-done" label="Back to shop" onPress={() => router.dismissTo('/')} />
       </ScrollView>
     </Screen>

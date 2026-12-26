@@ -1,3 +1,5 @@
+// The native tab bar. The cart badge reads one number from Zustand, so the tab bar re-renders
+// only when the count of products changes, not on every quantity change.
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useCartProductCount } from '@/store/hooks';

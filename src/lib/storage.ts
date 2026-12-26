@@ -1,3 +1,5 @@
+// MMKV behind the small getItem / setItem / removeItem shape that both the Zustand
+// persist middleware and the TanStack Query persister expect.
 import { createMMKV } from 'react-native-mmkv';
 
 const mmkv = createMMKV({ id: 'freshcart' });
@@ -10,4 +12,4 @@ const kvStorage = {
   },
 };
 
-export { kvStorage, mmkv };
+export { kvStorage };

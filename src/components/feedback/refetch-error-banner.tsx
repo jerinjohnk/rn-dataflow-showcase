@@ -1,22 +1,47 @@
+// Shown when a background refresh failed but the old data is still on screen.
+// The data stays, the banner says how old it is and when the app tries again on its own,
+// and "Retry now" is there for anyone who doesn't want to wait.
+import type { QueryKey } from '@tanstack/react-query';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { formatClock } from '@/lib/format';
+import { useNow } from '@/hooks/use-now';
+import { formatAgo, formatIn } from '@/lib/format';
+import { useNextAutoRetry } from '@/queries/auto-retry';
 import { duration, easeOut } from '@/theme/motion';
-import { radius, space } from '@/theme/tokens';
+import { radius, size, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-type Props = { visible: boolean; dataUpdatedAt: number; onRetry: () => void };
+type RefetchableQuery = {
+  isRefetchError: boolean;
+  isFetching: boolean;
+  dataUpdatedAt: number;
+  refetch: () => unknown;
+};
 
-const RefetchErrorBanner = ({ visible, dataUpdatedAt, onRetry }: Props) => {
+type Props = { query: RefetchableQuery; queryKey: QueryKey };
+
+// #region c1:refetch-banner-copy
+const bannerCopy = (dataUpdatedAt: number, nextRetryAt: number | undefined, now: number) =>
+  nextRetryAt
+    ? `Couldn’t refresh · data from ${formatAgo(dataUpdatedAt, now)} · trying again ${formatIn(nextRetryAt, now)}`
+    : `Couldn’t refresh · data from ${formatAgo(dataUpdatedAt, now)}`;
+// #endregion c1:refetch-banner-copy
+
+const RefetchErrorBanner = ({ query, queryKey }: Props) => {
   const theme = useTheme();
-  if (!visible) return null;
+  const nextRetryAt = useNextAutoRetry(queryKey);
+  const isVisible = query.isRefetchError && !query.isFetching;
+  const now = useNow(1000, isVisible);
+  if (!isVisible) return null;
+
   return (
     <Animated.View
       entering={FadeInUp.duration(duration.base).easing(easeOut)}
       exiting={FadeOutUp.duration(duration.fast)}
+      accessibilityRole="alert"
       style={{
         marginHorizontal: space.xl,
         marginBottom: space.md,
@@ -28,19 +53,23 @@ const RefetchErrorBanner = ({ visible, dataUpdatedAt, onRetry }: Props) => {
         gap: space.md,
       }}
     >
-      <Icon name="warning" size={16} color={theme.warning} />
+      <Icon name="warning" size={size.icon.md} color={theme.warning} />
       <View style={{ flex: 1 }}>
-        <Text variant="caption">
-          Couldn’t refresh · showing data from {formatClock(dataUpdatedAt)}
-        </Text>
+        <Text variant="caption">{bannerCopy(query.dataUpdatedAt, nextRetryAt, now)}</Text>
       </View>
-      <Pressable hitSlop={8} onPress={onRetry} accessibilityRole="button">
+      <Pressable
+        testID="refetch-retry-now"
+        hitSlop={size.hitSlop.lg}
+        onPress={() => query.refetch()}
+        accessibilityRole="button"
+        accessibilityLabel="Retry now"
+      >
         <Text variant="caption" style={{ color: theme.warning, fontWeight: '700' }}>
-          Retry
+          Retry now
         </Text>
       </Pressable>
     </Animated.View>
   );
 };
 
-export { RefetchErrorBanner };
+export { bannerCopy, RefetchErrorBanner };

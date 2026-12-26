@@ -1,3 +1,5 @@
+// The end of an infinite list: a spinner while the next page loads, a retry if it failed,
+// and a note once there is nothing left. Only the next page failed, so the list above stays.
 import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';

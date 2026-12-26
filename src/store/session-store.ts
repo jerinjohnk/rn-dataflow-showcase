@@ -1,6 +1,10 @@
+// State that lives only while the app runs: toast notices, the Lab's request log and the
+// chapter 2 price ticker. A second store, not a slice of the app store, because none of
+// it is saved to disk and it changes far more often than anything the user chose.
 import type { Href } from 'expo-router';
 import { create } from 'zustand';
 
+// #region Types
 type Notice = {
   id: number;
   tone: 'success' | 'info' | 'danger';
@@ -30,13 +34,19 @@ type SessionState = {
       finished: (id: number, patch: Partial<RequestLogEntry>) => void;
     };
   };
+  ticker: {
+    prices: number[];
+    actions: { ticked: (prices: number[]) => void };
+  };
 };
+// #endregion
 
 const LOG_LIMIT = 40;
 const MAX_NOTICES = 3;
 let noticeSeq = 0;
 
 const useSessionStore = create<SessionState>()((set) => ({
+  // #region Notices
   notices: {
     list: [],
     actions: {
@@ -58,6 +68,9 @@ const useSessionStore = create<SessionState>()((set) => ({
         ),
     },
   },
+  // #endregion
+
+  // #region Request log
   netlog: {
     entries: [],
     actions: {
@@ -74,8 +87,19 @@ const useSessionStore = create<SessionState>()((set) => ({
         })),
     },
   },
+  // #endregion
+
+  // #region c2:zustand-slice
+  ticker: {
+    prices: [],
+    actions: {
+      ticked: (prices) => set((s) => ({ ticker: { ...s.ticker, prices } })),
+    },
+  },
+  // #endregion c2:zustand-slice
 }));
 
+// For code outside React (the API client, mutation callbacks).
 const getSessionState = () => useSessionStore.getState();
 
 export { getSessionState, useSessionStore };
