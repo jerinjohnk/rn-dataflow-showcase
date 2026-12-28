@@ -165,20 +165,6 @@ const LabScreen = () => {
           </Panel>
 
           <Panel
-            title="Chapter 2: where your frames go"
-            caption="The same live list through useState, Zustand, Redux Toolkit and a Reanimated shared value"
-          >
-            <Button
-              testID="lab-open-c2"
-              label="Open the store benchmark"
-              icon="play"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/chapters/c2-store-frames')}
-            />
-          </Panel>
-
-          <Panel
             title="Chapter 3: list rows under React Compiler"
             caption="The same rows four ways: what the compiler caches, what breaks it, what memo adds"
           >

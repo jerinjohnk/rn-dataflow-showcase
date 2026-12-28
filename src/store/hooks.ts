@@ -32,7 +32,7 @@ const useServerActions = () => useAppStore((s) => s.server.actions);
 const useServerPatchCount = () => useAppStore((s) => Object.keys(s.server.patches).length);
 // #endregion
 
-// #region Session: notices, request log, ticker
+// #region Session: notices and request log
 const useNotices = () => useSessionStore((s) => s.notices.list);
 const useNoticeActions = () => useSessionStore((s) => s.notices.actions);
 
@@ -44,10 +44,6 @@ const useRequestLog = (active: boolean) =>
   useSessionStore((s) => (active ? s.netlog.entries : NO_ENTRIES));
 // #endregion c1:request-log
 
-// #region c2:zustand-selectors
-const useTickerPrice = (index: number) => useSessionStore((s) => s.ticker.prices[index] ?? 0);
-const useTickerActions = () => useSessionStore((s) => s.ticker.actions);
-// #endregion c2:zustand-selectors
 // #endregion
 
 export {
@@ -70,6 +66,4 @@ export {
   useSavedIds,
   useServerActions,
   useServerPatchCount,
-  useTickerActions,
-  useTickerPrice,
 };

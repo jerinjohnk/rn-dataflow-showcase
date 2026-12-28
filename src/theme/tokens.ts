@@ -110,7 +110,6 @@ const size = {
   },
   hitSlop: { sm: 4, md: 6, lg: 8, xl: 10 },
   chipPlaceholders: [72, 96, 84, 110, 78],
-  ticker: { row: 24, bar: 6, index: 36, price: 72, stat: 76 },
 } as const;
 
 // #endregion

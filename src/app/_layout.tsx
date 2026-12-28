@@ -75,10 +75,6 @@ const RootLayout = () => {
           />
           <Stack.Screen name="scenario/[id]" options={{ title: '' }} />
           <Stack.Screen
-            name="chapters/c2-store-frames"
-            options={{ title: 'Where your frames go' }}
-          />
-          <Stack.Screen
             name="chapters/c3-compiler-rows"
             options={{ title: 'Rows under React Compiler' }}
           />
