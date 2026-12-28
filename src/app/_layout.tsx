@@ -74,14 +74,6 @@ const RootLayout = () => {
             options={{ title: 'Order placed', headerBackVisible: false, gestureEnabled: false }}
           />
           <Stack.Screen name="scenario/[id]" options={{ title: '' }} />
-          <Stack.Screen
-            name="chapters/c3-compiler-rows"
-            options={{ title: 'Rows under React Compiler' }}
-          />
-          <Stack.Screen
-            name="chapters/c4-journey-migration"
-            options={{ title: 'Journey by journey' }}
-          />
         </Stack>
         <NoticeHost />
       </ThemeProvider>

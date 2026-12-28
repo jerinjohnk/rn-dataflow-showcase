@@ -164,33 +164,7 @@ const LabScreen = () => {
             </View>
           </Panel>
 
-          <Panel
-            title="Chapter 3: list rows under React Compiler"
-            caption="The same rows four ways: what the compiler caches, what breaks it, what memo adds"
-          >
-            <Button
-              testID="lab-open-c3"
-              label="Open the row counter"
-              icon="play"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/chapters/c3-compiler-rows')}
-            />
-          </Panel>
 
-          <Panel
-            title="Chapter 4: migrating journey by journey"
-            caption="One journey in Redux, then in Query + Zustand, seeded from the old store, plus the field sort"
-          >
-            <Button
-              testID="lab-open-c4"
-              label="Open the journey"
-              icon="play"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/chapters/c4-journey-migration')}
-            />
-          </Panel>
 
           <Text variant="title" style={{ marginTop: space.md }}>
             Scenarios

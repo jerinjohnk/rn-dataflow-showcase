@@ -14,8 +14,6 @@ and server-side price changes, so you can reproduce every case on purpose.
 | # | Post | What it shows | Where |
 | --- | --- | --- | --- |
 | C1 | Loading, error and offline states (Part 1); optimistic and offline writes (Part 2) | loading, stale, refetch errors, offline queues, optimistic writes, late results, render scope | the whole app; Lab → Scenarios |
-| C3 | Do list rows still need `memo` under React Compiler? | the same rows four ways (destructured `mutate`, the whole mutation object, `memo`, an inline arrow from `renderItem`) with live counts of row-function runs vs card renders | Lab → Chapter 3; `src/app/chapters/c3-compiler-rows.tsx`, `src/features/compiler-rows/` |
-| C4 | 28 to Query, 8 to Zustand, 11 deleted: migrating off redux-saga one journey at a time | one delivery journey twice: a Redux Toolkit slice with a thunk and a hand-rolled cache, then TanStack Query + a namespaced Zustand slice seeded from the old store; plus the field sort (which field went where) | Lab → Chapter 4; `src/app/chapters/c4-journey-migration.tsx`, `src/features/journey-migration/` |
 
 ![FreshCart: the shop, a product page and the Network Lab](.github/screenshots/app.png)
 
@@ -42,7 +40,6 @@ shared element transitions have no web version.
 | FlashList 2 | product grids and lists |
 | React Compiler | memoization; there is no `memo` / `useMemo` / `useCallback` in the app |
 | zod | parsing every response at the edge |
-| Redux Toolkit (dev dependency) | only for chapter 4's "before" journey |
 
 **Why Reanimated 4.8 and not the SDK's 4.7.1:** in 4.7.1 shared element
 transitions are experimental, and on the way back the source image stayed hidden
@@ -54,7 +51,7 @@ in the grid. 4.8 ships them as stable, and the back transition works. That's why
 ```
             ┌──────────── src/app (routes only) ────────────┐
             │  (tabs) shop · search · saved · cart · lab    │
-            │  product/[id] · checkout · order · chapters/* │
+            │  product/[id] · checkout · order · scenario   │
             └───────────────┬───────────────────────────────┘
                             │ screens call view hooks
             ┌───────────────▼───────────────┐
