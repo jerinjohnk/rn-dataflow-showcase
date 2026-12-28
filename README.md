@@ -17,6 +17,21 @@ and server-side price changes, so you can reproduce every case on purpose.
 
 ![FreshCart: the shop, a product page and the Network Lab](.github/screenshots/app.png)
 
+## Use the patterns in your app: agent skill
+
+[`skills/rn-query-zustand-state`](skills/rn-query-zustand-state/SKILL.md) packs the
+rules from this repo into an agent skill (a `SKILL.md` plus reference code) for Claude
+Code and other agents that read skills. It covers sorting state, the five read states,
+automatic retry, offline cold starts, optimistic and pessimistic writes, idempotency
+keys, the offline write queue and Zustand stores.
+
+```bash
+npx skills add jerinjohnk/rn-dataflow-showcase
+```
+
+Or copy the folder by hand into your app's `.claude/skills/` (one project) or
+`~/.claude/skills/` (every project).
+
 ## Run it
 
 ```bash
